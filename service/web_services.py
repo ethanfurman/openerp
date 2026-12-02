@@ -443,6 +443,8 @@ class common(netsvc.ExportService):
 
     def exp_authenticate(self, db, login, password, user_agent_env):
         res_users = pooler.get_pool(db).get('res.users')
+        if res_users is None:
+            _logger.error('unable to get res.users for %r [%r]', db, user_agent_env)
         return res_users.authenticate(db, login, password, user_agent_env)
 
     def exp_version(self):

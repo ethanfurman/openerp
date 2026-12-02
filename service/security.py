@@ -28,6 +28,8 @@ import openerp.tools as tools
 def login(db, login, password):
     pool = pooler.get_pool(db)
     user_obj = pool.get('res.users')
+    if user_obj is None:
+        _logger.error('unable to get res.users for %r [%r]', db, login)
     return user_obj.login(db, login, password)
 
 def check_super(passwd):
@@ -39,5 +41,7 @@ def check_super(passwd):
 def check(db, uid, passwd):
     pool = pooler.get_pool(db)
     user_obj = pool.get('res.users')
+    if user_obj is None:
+        _logger.error('unable to get res.users for %r', db)
     return user_obj.check(db, uid, passwd)
 
