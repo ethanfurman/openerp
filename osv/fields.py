@@ -220,9 +220,13 @@ class reference(_column):
         for value in values:
             result[value['id']] = value[name]
             if value[name]:
-                model, res_id = value[name].split(',')
-                if not obj.pool.get(model).exists(cr, uid, [int(res_id)], context=context):
+                try:
+                    model, res_id = value[name].split(',')
+                except ValueError:
                     result[value['id']] = False
+                else:
+                    if not obj.pool.get(model).exists(cr, uid, [int(res_id)], context=context):
+                        result[value['id']] = False
         return result
 
     @classmethod

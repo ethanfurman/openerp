@@ -539,13 +539,18 @@ class browse_record(object):
                             if isinstance(result_line[field_name], browse_record):
                                 new_data[field_name] = result_line[field_name]
                             else:
-                                ref_obj, ref_id = result_line[field_name].split(',')
-                                ref_id = long(ref_id)
-                                if ref_id:
-                                    obj = self._table.pool.get(ref_obj)
-                                    new_data[field_name] = browse_record(self._cr, self._uid, ref_id, obj, self._cache, context=self._context, list_class=self._list_class, fields_process=self._fields_process)
+                                try:
+                                    ref_obj, ref_id = result_line[field_name].split(',')
+                                except ValueError:
+                                    _logger.exception('%r not parseable', result_line[field_name])
+                                    new_data[field_name] = browse_null(None)
                                 else:
-                                    new_data[field_name] = browse_null(ref_obj)
+                                    ref_id = long(ref_id)
+                                    if ref_id:
+                                        obj = self._table.pool.get(ref_obj)
+                                        new_data[field_name] = browse_record(self._cr, self._uid, ref_id, obj, self._cache, context=self._context, list_class=self._list_class, fields_process=self._fields_process)
+                                    else:
+                                        new_data[field_name] = browse_null(ref_obj)
                         else:
                             new_data[field_name] = browse_null(None)
                     else:
